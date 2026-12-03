@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
-
+import openpyxl
+import os
+import sqlite3
 
 def retrieve():
     accept = termsvar.get()
@@ -31,6 +33,47 @@ def retrieve():
             print("# Courses: ", something, "# Semesters", numb_sems)
             print("Registration Status", registration1)
             print("----------------------------------------------------------")
+
+
+            conn = sqlite3.connect("data.dp")
+            table_query = '''CREATE TABLE IF NOT EXISTS Student_Data
+            (name TEXT, last_name TEXT, title TEXT, age TEXT, nationality TEXT, numb_courses TEXT, numb_sems TEXT, registration_status TEXT)
+            '''
+            conn.execute(table_query)
+
+
+
+            table_insert = '''INSERT INTO Student_Data (name, last_name, title, age, nationality, numb_courses, numb_sems, registration_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'''
+
+            data_insert_tuple = (name, last_name, title, age, nationality,
+                                 something, numb_sems, registration1)
+
+            cursor = conn.cursor()
+            cursor.execute(table_insert, data_insert_tuple)
+            conn.commit()
+            
+            conn.close()
+
+
+
+
+            filepath = r"C:\Users\Alfa\OneDrive\Desktop\GitHub Code\myFirstRepository\Video_Tutorial\data.xlsx"
+
+            if not os.path.exists(filepath):
+                workbook = openpyxl.Workbook()
+                sheet = workbook.active
+
+                workbook.save(filepath)
+            
+            workbook = openpyxl.load_workbook(filepath)
+            heading = ["First Name", "Last Name", "Title", "Age", "Nationality", "# Courses", "# Semesters", "Registration status"]
+            
+            sheet = workbook.active
+            sheet.append(heading)
+            sheet.append([name, last_name, title, age, nationality, something, numb_sems, registration1])
+            workbook.save(filepath)
+
+
         else: 
             tk.messagebox.showwarning(title = "Error", message = "Please Enter Your First and Last Name")
     else:
